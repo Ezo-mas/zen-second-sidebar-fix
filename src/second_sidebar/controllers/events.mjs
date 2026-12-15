@@ -17,6 +17,7 @@ export const WebPanelEvents = {
   EDIT_WEB_PANEL_UNLOAD_AFTER_INACTIVITY:
     "edit_web_panel_unload_after_inactivity",
   EDIT_WEB_PANEL_HIDE_TOOLBAR: "edit_web_panel_hide_toolbar",
+  EDIT_WEB_PANEL_SHOW_TOOLBAR_ON_HOVER: "edit_web_panel_show_toolbar_on_hover",
   EDIT_WEB_PANEL_HIDE_SOUND_ICON: "edit_web_panel_hide_sound_icon",
   EDIT_WEB_PANEL_HIDE_NOTIFICATION_BADGE:
     "edit_web_panel_hide_notification_badge",

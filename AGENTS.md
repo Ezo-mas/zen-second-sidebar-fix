@@ -66,6 +66,7 @@ All paths below are relative to `src/second_sidebar/`, except the entry point.
   Preserve theme-token fallbacks and affected `browser.nova.enabled` rules.
 - Update the README when user-visible features or installation steps change.
   Keep edits focused; avoid unrelated formatting or framework/toolchain changes.
+<<<<<<< HEAD
 - Use `Logger.debug` (`utils/logger.mjs`) for verbose, per-action logging
   (tab lifecycle, per-setting change events, timer state) - it's gated
   behind the `second-sidebar.debug-logging` pref so normal use doesn't spam
@@ -95,6 +96,11 @@ All paths below are relative to `src/second_sidebar/`, except the entry point.
   `WebPanelsState`) - use spread for their flat fields too but keep the
   nested/collection parts explicit; don't force a fully generic schema over
   them.
+=======
+- Before tagging a release, set `SIDEBAR_VERSION` in
+  `src/second_sidebar/xul/sidebar_main_popup_settings.mjs` to the release number
+  without the `v` prefix. Use a `-dev` suffix for the next version after the release.
+>>>>>>> upstream/master
 
 ## Changing settings
 

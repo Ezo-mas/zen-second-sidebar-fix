@@ -766,6 +766,22 @@ export class WebPanelController {
 
   /**
    *
+   * @returns {boolean}
+   */
+  canShowToolbarOnHover() {
+    return this.#settings.showToolbarOnHover;
+  }
+
+  /**
+   *
+   * @param {boolean} value
+   */
+  setShowToolbarOnHover(value) {
+    this.#settings.showToolbarOnHover = value;
+  }
+
+  /**
+   *
    * @param {boolean} value
    */
   setHideSoundIcon(value) {
