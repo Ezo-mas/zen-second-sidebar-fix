@@ -1,13 +1,18 @@
 # Checks weekly (and on-demand) whether aminought/firefox-second-sidebar has
-# new commits that have not yet been merged into this fork. When it finds
-# any it opens a Pull Request so the Zen-specific fixes can be reviewed and
-# merged on top of the new upstream work.
+# new commits that have not yet been merged into this fork.
+#
+# - Clean merge: pushes a sync branch and opens a Pull Request.
+# - Merge conflicts: nothing is pushed (conflict markers are never
+#   committed). Instead an issue labelled `upstream-sync` lists the
+#   conflicting files and the commands to merge locally.
+# - An open sync PR or sync issue already exists: the run does nothing, so
+#   the same upstream commits are not reported again every week.
 #
 # Required repository secret (Settings -> Secrets -> Actions):
 #   SYNC_PAT - a fine-grained Personal Access Token with
-#              "Contents: Read & Write" and "Pull requests: Read & Write"
-#              scopes on this repository. The default GITHUB_TOKEN cannot
-#              open PRs that trigger other workflows.
+#              "Contents: Read & Write", "Pull requests: Read & Write" and
+#              "Issues: Read & Write" on this repository. The default
+#              GITHUB_TOKEN cannot open PRs that trigger other workflows.
 
 name: Sync upstream
 
@@ -18,9 +23,13 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Dry run - report but do not open a PR"
+        description: "Dry run - report but do not open a PR or issue"
         type: boolean
         default: false
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
 
 jobs:
   check-and-sync:
@@ -29,12 +38,15 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      issues: write
 
     env:
       UPSTREAM_REPO: aminought/firefox-second-sidebar
       UPSTREAM_BRANCH: master
       BASE_BRANCH: master
       SYNC_BRANCH: sync/upstream-${{ github.run_id }}
+      SYNC_LABEL: upstream-sync
+      GH_TOKEN: ${{ secrets.SYNC_PAT || secrets.GITHUB_TOKEN }}
 
     steps:
       - name: Checkout fork
@@ -46,109 +58,116 @@ jobs:
 
       - name: Add upstream remote
         run: |
-          git remote add upstream https://github.com/${{ env.UPSTREAM_REPO }}.git
-          git fetch upstream ${{ env.UPSTREAM_BRANCH }}
+          git remote add upstream "https://github.com/$UPSTREAM_REPO.git"
+          git fetch upstream "$UPSTREAM_BRANCH"
 
-      - name: Check for new upstream commits
-        id: diff
+      - name: Decide whether to sync
+        id: check
         run: |
-          COUNT=$(git rev-list --count HEAD..upstream/${{ env.UPSTREAM_BRANCH }})
+          COUNT=$(git rev-list --count "HEAD..upstream/$UPSTREAM_BRANCH")
           echo "new_commits=$COUNT" >> "$GITHUB_OUTPUT"
-          if [ "$COUNT" -gt 0 ]; then
-            echo "### New upstream commits ($COUNT)" >> "$GITHUB_STEP_SUMMARY"
-            git log --oneline HEAD..upstream/${{ env.UPSTREAM_BRANCH }} >> "$GITHUB_STEP_SUMMARY"
-          else
+
+          if [ "$COUNT" -eq 0 ]; then
             echo "Fork is up to date with upstream." >> "$GITHUB_STEP_SUMMARY"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
-      - name: Exit if no new commits
-        if: steps.diff.outputs.new_commits == '0'
-        run: echo "Nothing to do." && exit 0
+          {
+            echo "### New upstream commits ($COUNT)"
+            echo '```'
+            git log --oneline "HEAD..upstream/$UPSTREAM_BRANCH"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Exit if dry run
-        if: inputs.dry_run == true && steps.diff.outputs.new_commits != '0'
-        run: |
-          echo "Dry-run: ${{ steps.diff.outputs.new_commits }} new upstream commit(s) found. No PR opened." >> "$GITHUB_STEP_SUMMARY"
-          exit 0
+          OPEN_PR=$(gh pr list --state open --base "$BASE_BRANCH" \
+            --json number,headRefName \
+            --jq '[.[] | select(.headRefName | startswith("sync/upstream"))][0].number // empty')
+          OPEN_ISSUE=$(gh issue list --state open --label "$SYNC_LABEL" \
+            --json number --jq '.[0].number // empty' 2>/dev/null || true)
 
-      - name: Configure git
+          if [ -n "$OPEN_PR" ] || [ -n "$OPEN_ISSUE" ]; then
+            echo "A sync is already pending (PR #${OPEN_PR:-none}, issue #${OPEN_ISSUE:-none}); finish or close it first." >> "$GITHUB_STEP_SUMMARY"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+          elif [ "${{ inputs.dry_run }}" = "true" ]; then
+            echo "Dry run: no PR or issue opened." >> "$GITHUB_STEP_SUMMARY"
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge upstream
+        id: merge
+        if: steps.check.outputs.proceed == 'true'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$SYNC_BRANCH"
 
-      - name: Create sync branch and merge upstream
-        id: merge
+          if git merge --no-edit "upstream/$UPSTREAM_BRANCH"; then
+            echo "conflicts=0" >> "$GITHUB_OUTPUT"
+          else
+            FILES=$(git diff --name-only --diff-filter=U)
+            git merge --abort
+            echo "conflicts=$(printf '%s\n' "$FILES" | grep -c .)" >> "$GITHUB_OUTPUT"
+            {
+              echo 'files<<EOF'
+              printf '%s\n' "$FILES"
+              echo 'EOF'
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open Pull Request (clean merge)
+        if: steps.check.outputs.proceed == 'true' && steps.merge.outputs.conflicts == '0'
         run: |
-          git checkout -b ${{ env.SYNC_BRANCH }}
-          # Attempt a no-edit merge; conflicts are expected in Zen-specific files.
-          git merge --no-edit upstream/${{ env.UPSTREAM_BRANCH }} || true
-          HAS_CONFLICTS=$(git diff --name-only --diff-filter=U | wc -l | tr -d ' ')
-          echo "conflicts=$HAS_CONFLICTS" >> "$GITHUB_OUTPUT"
+          git push origin "$SYNC_BRANCH"
+          COUNT="${{ steps.check.outputs.new_commits }}"
+          {
+            echo "## Upstream sync from \`$UPSTREAM_REPO\`"
+            echo
+            echo "Opened automatically by the **Sync upstream** workflow."
+            echo "**$COUNT new commit(s)** from upstream merged cleanly:"
+            echo
+            echo '```'
+            git log --oneline "origin/$BASE_BRANCH..upstream/$UPSTREAM_BRANCH"
+            echo '```'
+            echo
+            echo "Test in Zen before merging (see *Firefox and Zen Browser validation* in \`AGENTS.md\`)."
+          } > pr-body.md
+          URL=$(gh pr create --base "$BASE_BRANCH" --head "$SYNC_BRANCH" \
+            --title "chore: sync $COUNT upstream commit(s) from $UPSTREAM_REPO" \
+            --body-file pr-body.md)
+          echo "PR opened: $URL" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Commit merge (no conflicts)
-        if: steps.merge.outputs.conflicts == '0'
+      - name: Open issue (merge conflicts)
+        if: steps.check.outputs.proceed == 'true' && steps.merge.outputs.conflicts != '0'
+        env:
+          CONFLICT_FILES: ${{ steps.merge.outputs.files }}
         run: |
-          git commit --allow-empty -m \
-            "chore: merge upstream aminought/firefox-second-sidebar"
-
-      - name: Stage conflict markers and commit (conflicts present)
-        if: steps.merge.outputs.conflicts != '0'
-        run: |
-          # Stage every file including those with conflict markers so the PR
-          # shows reviewers exactly what needs manual resolution.
-          git add -A
-          git commit -m \
-            "chore: merge upstream (conflicts need resolution)"
-          echo "Warning: ${{ steps.merge.outputs.conflicts }} merge conflict(s) were left in the branch." >> "$GITHUB_STEP_SUMMARY"
-          echo "Resolve them locally then push to complete the sync." >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Push sync branch
-        run: git push origin ${{ env.SYNC_BRANCH }}
-
-      - name: Open Pull Request
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.SYNC_PAT || secrets.GITHUB_TOKEN }}
-          script: |
-            const conflicts = Number('${{ steps.merge.outputs.conflicts }}');
-            const newCommits = '${{ steps.diff.outputs.new_commits }}';
-
-            let body = `## Upstream sync from \`${{ env.UPSTREAM_REPO }}\`
-
-            This PR was opened automatically by the **Sync upstream** workflow.
-
-            **${newCommits} new commit(s)** from upstream are included in this branch.
-            `;
-
-            if (conflicts > 0) {
-              body += `
-            ### Merge conflicts (${conflicts} file(s))
-
-            The following files are known to conflict with Zen Browser patches:
-            - \`src/second_sidebar/controllers/sidebar_main.mjs\` - uncollapse margin handling
-            - \`src/second_sidebar/css/common.mjs\` - \`--sb2-zen-*\` CSS variable definitions
-
-            **To resolve locally:**
-            \`\`\`bash
-            git fetch origin
-            git checkout ${{ env.SYNC_BRANCH }}
-            # Edit the conflicting files, keeping Zen-specific changes
-            git add <resolved-files>
-            git commit
-            git push origin ${{ env.SYNC_BRANCH }}
-            \`\`\`
-
-            See the *Upstream synchronization playbook* in \`AGENTS.md\` for full guidance.
-            `;
-            }
-
-            const { data: pr } = await github.rest.pulls.create({
-              owner: context.repo.owner,
-              repo:  context.repo.repo,
-              title: `chore: sync ${newCommits} upstream commit(s) from aminought/firefox-second-sidebar`,
-              head:  '${{ env.SYNC_BRANCH }}',
-              base:  '${{ env.BASE_BRANCH }}',
-              body:  body,
-              draft: conflicts > 0,
-            });
-            core.notice(`PR opened: ${pr.html_url}`);
+          COUNT="${{ steps.check.outputs.new_commits }}"
+          gh label create "$SYNC_LABEL" --color FBCA04 \
+            --description "Upstream sync that needs a manual merge" --force
+          {
+            echo "The **Sync upstream** workflow found **$COUNT new commit(s)** in \`$UPSTREAM_REPO\`,"
+            echo "but merging them conflicts with this fork, so nothing was pushed."
+            echo
+            echo "### Conflicting files"
+            printf '%s\n' "$CONFLICT_FILES" | sed 's/^/- `/; s/$/`/'
+            echo
+            echo "### Merge locally"
+            echo '```bash'
+            echo "git fetch upstream"
+            echo "git checkout -b sync/upstream-manual origin/$BASE_BRANCH"
+            echo "git merge upstream/$UPSTREAM_BRANCH"
+            echo "# resolve the files above (see the sync playbook in AGENTS.md)"
+            echo "npx eslint . && npx prettier --check \"src/**/*.mjs\""
+            echo "git commit && git push -u origin sync/upstream-manual"
+            echo '```'
+            echo
+            echo "Open a PR from that branch, then close this issue. The workflow"
+            echo "stays quiet while this issue is open."
+          } > issue-body.md
+          URL=$(gh issue create --label "$SYNC_LABEL" \
+            --title "Upstream sync needs a manual merge ($COUNT commits)" \
+            --body-file issue-body.md)
+          echo "Merge conflicts in ${{ steps.merge.outputs.conflicts }} file(s); issue opened: $URL" >> "$GITHUB_STEP_SUMMARY"

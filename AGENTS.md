@@ -312,10 +312,13 @@ necessarily an ESLint config gap. Node syntax checks and lint cannot
 validate privileged browser APIs or XUL UI.
 
 A **Sync upstream** workflow (`.github/workflows/sync-upstream.yml`) runs every
-Monday at 09:00 UTC and opens a Pull Request whenever `aminought/firefox-second-sidebar`
-has new commits. It can also be triggered manually via **Actions → Sync upstream →
-Run workflow**. A `SYNC_PAT` repository secret is required for full PR functionality;
-see the workflow file header for setup instructions.
+Monday at 09:00 UTC. When `aminought/firefox-second-sidebar` has new commits that
+merge cleanly it opens a Pull Request; when they conflict it pushes nothing and opens
+an issue labelled `upstream-sync` listing the conflicting files (conflict markers are
+never committed). While a sync PR or that issue is open, later runs do nothing. It can
+also be triggered manually via **Actions → Sync upstream → Run workflow**. A `SYNC_PAT`
+repository secret is required for full PR functionality; see the workflow file header
+for setup instructions.
 
 ## Firefox and Zen Browser validation
 
