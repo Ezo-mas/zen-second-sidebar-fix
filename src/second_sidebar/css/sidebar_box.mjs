@@ -13,12 +13,8 @@ export const SIDEBAR_BOX_CSS = `
     }
   }
 
-<<<<<<< HEAD
-  #browser:has(#sb2-box[pinned="false"]),
-  #zen-tabbox-wrapper:has(#sb2-box[pinned="false"]) {
-=======
-  #browser:has(#sb2-box:is([pinned="false"], [sb2-initializing])) {
->>>>>>> upstream/master
+  #browser:has(#sb2-box:is([pinned="false"], [sb2-initializing])),
+  #zen-tabbox-wrapper:has(#sb2-box:is([pinned="false"], [sb2-initializing])) {
     #sb2-box-area {
       position: absolute;
       pointer-events: none;

@@ -222,7 +222,6 @@ export class WebPanelsController {
       }
     });
 
-<<<<<<< HEAD
     // The five floating-geometry settings below all follow the same shape:
     // apply the setter, then recalculate on-screen geometry if the panel is
     // currently visible.
@@ -250,201 +249,6 @@ export class WebPanelsController {
       WebPanelEvents.EDIT_WEB_PANEL_HEIGHT_TYPE,
       "heightType",
       "setHeightType",
-=======
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_ANCHOR, (event) => {
-      const uuid = event.detail.uuid;
-      const anchor = event.detail.anchor;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setAnchor(anchor);
-
-      if (webPanelController.isActive()) {
-        SidebarControllers.sidebarGeometry.calculateAndSetFloatingGeometry(
-          webPanelController,
-          {
-            forceUpdate: true,
-          },
-        );
-      }
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_OFFSET_X_TYPE, (event) => {
-      const uuid = event.detail.uuid;
-      const offsetXType = event.detail.offsetXType;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setOffsetXType(offsetXType);
-
-      if (webPanelController.isActive()) {
-        SidebarControllers.sidebarGeometry.calculateAndSetFloatingGeometry(
-          webPanelController,
-          {
-            forceUpdate: true,
-          },
-        );
-      }
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_OFFSET_Y_TYPE, (event) => {
-      const uuid = event.detail.uuid;
-      const offsetYType = event.detail.offsetYType;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setOffsetYType(offsetYType);
-
-      if (webPanelController.isActive()) {
-        SidebarControllers.sidebarGeometry.calculateAndSetFloatingGeometry(
-          webPanelController,
-          {
-            forceUpdate: true,
-          },
-        );
-      }
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_WIDTH_TYPE, (event) => {
-      const uuid = event.detail.uuid;
-      const widthType = event.detail.widthType;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setWidthType(widthType);
-
-      if (webPanelController.isActive()) {
-        SidebarControllers.sidebarGeometry.calculateAndSetFloatingGeometry(
-          webPanelController,
-          {
-            forceUpdate: true,
-          },
-        );
-      }
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_HEIGHT_TYPE, (event) => {
-      const uuid = event.detail.uuid;
-      const heightType = event.detail.heightType;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setHeightType(heightType);
-
-      if (webPanelController.isActive()) {
-        SidebarControllers.sidebarGeometry.calculateAndSetFloatingGeometry(
-          webPanelController,
-          {
-            forceUpdate: true,
-          },
-        );
-      }
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_USER_CONTEXT_ID, (event) => {
-      const uuid = event.detail.uuid;
-      const userContextId = event.detail.userContextId;
-      const webPanelController = this.get(uuid);
-      webPanelController.setUserContextId(userContextId);
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_ALWAYS_ON_TOP, (event) => {
-      const uuid = event.detail.uuid;
-      const alwaysOnTop = event.detail.alwaysOnTop;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setAlwaysOnTop(alwaysOnTop);
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_MOBILE, (event) => {
-      const uuid = event.detail.uuid;
-      const mobile = event.detail.mobile;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setMobile(mobile);
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_LOAD_ON_STARTUP, (event) => {
-      const uuid = event.detail.uuid;
-      const loadOnStartup = event.detail.loadOnStartup;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setLoadOnStartup(loadOnStartup);
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_LOAD_LAST_URL, (event) => {
-      const uuid = event.detail.uuid;
-      const loadLastUrl = event.detail.loadLastUrl;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setLoadLastUrl(loadLastUrl);
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_UNLOAD_ON_CLOSE, (event) => {
-      const uuid = event.detail.uuid;
-      const unloadOnClose = event.detail.unloadOnClose;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setUnloadOnClose(unloadOnClose);
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_SHORTCUT, (event) => {
-      const uuid = event.detail.uuid;
-      const shortcut = event.detail.shortcut;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setShortcut(shortcut);
-    });
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_HIDE_TOOLBAR, (event) => {
-      const uuid = event.detail.uuid;
-      const hideToolbar = event.detail.hideToolbar;
-
-      const webPanelController = this.get(uuid);
-      if (!webPanelController) {
-        return;
-      }
-      webPanelController.setHideToolbar(hideToolbar);
-      if (webPanelController.isActive()) {
-        SidebarControllers.sidebarToolbarCollapser.updateVisibility(
-          webPanelController,
-        );
-      }
-    });
-
-    listenEvent(
-      WebPanelEvents.EDIT_WEB_PANEL_SHOW_TOOLBAR_ON_HOVER,
-      (event) => {
-        const { uuid, showToolbarOnHover } = event.detail;
-        const webPanelController = this.get(uuid);
-        if (!webPanelController) {
-          return;
-        }
-        webPanelController.setShowToolbarOnHover(showToolbarOnHover);
-        if (
-          webPanelController.isActive() &&
-          webPanelController.getHideToolbar()
-        ) {
-          SidebarControllers.sidebarToolbarCollapser.updateVisibility(
-            webPanelController,
-          );
-        }
-      },
-    );
-
-    listenEvent(WebPanelEvents.EDIT_WEB_PANEL_HIDE_SOUND_ICON, (event) => {
-      const uuid = event.detail.uuid;
-      const hideSoundIcon = event.detail.hideSoundIcon;
-
-      const webPanelController = this.get(uuid);
-      webPanelController.setHideSoundIcon(hideSoundIcon);
-    });
-
-    listenEvent(
-      WebPanelEvents.EDIT_WEB_PANEL_HIDE_NOTIFICATION_BADGE,
-      (event) => {
-        const uuid = event.detail.uuid;
-        const hideNotificationBadge = event.detail.hideNotificationBadge;
-
-        const webPanelController = this.get(uuid);
-        webPanelController.setHideNotificationBadge(hideNotificationBadge);
-      },
->>>>>>> upstream/master
     );
 
     // The settings below are each just "apply this one setter", optionally
@@ -494,10 +298,30 @@ export class WebPanelsController {
       "hideToolbar",
       "setHideToolbar",
       {
-        onChanged: (_webPanelController, { hideToolbar }) =>
-          hideToolbar
-            ? SidebarControllers.sidebarController.collapseToolbar()
-            : SidebarControllers.sidebarController.uncollapseToolbar(),
+        onChanged: (webPanelController) => {
+          if (webPanelController.isActive()) {
+            SidebarControllers.sidebarToolbarCollapser.updateVisibility(
+              webPanelController,
+            );
+          }
+        },
+      },
+    );
+    this.#bindSimpleSetting(
+      WebPanelEvents.EDIT_WEB_PANEL_SHOW_TOOLBAR_ON_HOVER,
+      "showToolbarOnHover",
+      "setShowToolbarOnHover",
+      {
+        onChanged: (webPanelController) => {
+          if (
+            webPanelController.isActive() &&
+            webPanelController.getHideToolbar()
+          ) {
+            SidebarControllers.sidebarToolbarCollapser.updateVisibility(
+              webPanelController,
+            );
+          }
+        },
       },
     );
     this.#bindSimpleSetting(
@@ -558,6 +382,9 @@ export class WebPanelsController {
     const keys = Array.isArray(valueKeys) ? valueKeys : [valueKeys];
     listenEvent(event, (e) => {
       const webPanelController = this.get(e.detail.uuid);
+      if (!webPanelController) {
+        return;
+      }
       webPanelController[setterName](...keys.map((key) => e.detail[key]));
       onChanged?.(webPanelController, e.detail);
     });

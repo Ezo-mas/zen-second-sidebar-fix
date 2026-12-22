@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Zen Second Sidebar
 
 > [!NOTE]
@@ -15,19 +14,6 @@ A Zen userChrome.js script that brings a second sidebar with web panels like in 
 
 <img width="2200" height="2131" alt="promo-rounded" src="https://github.com/user-attachments/assets/020ee8cf-1f3d-4184-98fe-889be89d6145" />
 
-=======
-A Firefox userChrome.js script that brings a second sidebar with web panels like in Vivaldi and Floorp, but better.
-
-<img width="2200" height="2131" alt="promo-rounded" src="https://github.com/user-attachments/assets/020ee8cf-1f3d-4184-98fe-889be89d6145" />
-
-## Motivation
-
-Vivaldi and Floorp have a feature I can't imagine using a browser without — a sidebar with web panels. Unfortunately, Firefox, which I feel most closely aligns with my needs in terms of spirit and functionality, has a rather unsatisfactory sidebar. Therefore, I decided to create another one myself, with blackjack and hookers!
-
-## Demo
-
-https://github.com/user-attachments/assets/cd79d644-ca2c-4a30-ae8e-c265f41768b6
-
 ## Features
 
 ### Sidebar
@@ -36,7 +22,7 @@ https://github.com/user-attachments/assets/cd79d644-ca2c-4a30-ae8e-c265f41768b6
 - Customize via [Customize Toolbar...](https://support.mozilla.org/en-US/kb/customize-firefox-controls-buttons-and-toolbars)
 - Settings:
   - General: `Position (Left / Right)` • `Width` • `Allow window dragging`
-  - Visibility: `Auto-hide sidebar` • `Auto-hide behaiour (Inline / Overlay)` • `Hide web panel when sidebar is hidden` • `Set layout-independent shortcut to hide/show sidebar`
+  - Visibility: `Auto-hide sidebar` • `Auto-hide behaviour (Inline / Overlay)` • `Hide web panel when sidebar is hidden` • `Set layout-independent shortcut to hide/show sidebar`
   - Web panel: `Default floating panel offset` • `New panel position (Before plus button / After plus button)` • `Show geometry hint` • `Set layout-independent shortcut to open/close the last active panel`
   - Web panel button: `Container indicator (Off / Left / Right / Top / Bottom / Around)` • `Tooltip (Off / Title / URL / Title and URL)` • `Show full URL in tooltip`
   - Web panel toolbar: `Auto-hide forward button` • `Auto-hide back button`
@@ -63,7 +49,6 @@ https://github.com/user-attachments/assets/cd79d644-ca2c-4a30-ae8e-c265f41768b6
 
 - `Second Sidebar` to show / hide sidebar
 
->>>>>>> upstream/master
 ## Installation
 
 Pick whichever loader you already use (or prefer) — both install the exact same script.

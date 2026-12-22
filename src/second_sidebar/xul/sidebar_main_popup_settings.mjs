@@ -100,7 +100,6 @@ export class SidebarMainPopupSettings extends Panel {
   }
 
   #setupListeners() {
-
     this.backdrop.addEventListener("mousedown", (event) => {
       event.preventDefault();
       event.stopPropagation();

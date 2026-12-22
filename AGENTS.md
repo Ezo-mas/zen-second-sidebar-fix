@@ -66,7 +66,6 @@ All paths below are relative to `src/second_sidebar/`, except the entry point.
   Preserve theme-token fallbacks and affected `browser.nova.enabled` rules.
 - Update the README when user-visible features or installation steps change.
   Keep edits focused; avoid unrelated formatting or framework/toolchain changes.
-<<<<<<< HEAD
 - Use `Logger.debug` (`utils/logger.mjs`) for verbose, per-action logging
   (tab lifecycle, per-setting change events, timer state) - it's gated
   behind the `second-sidebar.debug-logging` pref so normal use doesn't spam
@@ -96,11 +95,9 @@ All paths below are relative to `src/second_sidebar/`, except the entry point.
   `WebPanelsState`) - use spread for their flat fields too but keep the
   nested/collection parts explicit; don't force a fully generic schema over
   them.
-=======
 - Before tagging a release, set `SIDEBAR_VERSION` in
   `src/second_sidebar/xul/sidebar_main_popup_settings.mjs` to the release number
   without the `v` prefix. Use a `-dev` suffix for the next version after the release.
->>>>>>> upstream/master
 
 ## Changing settings
 
@@ -171,7 +168,7 @@ for older exports.
   the sidebar never appears" gets reported (common Sine loader triage).
   In `core/utils.sys.mjs`'s `getScripts()`, a mod's scripts are only ever
   added to Sine's load list when `this.allowUnsafeJS || mod.origin ===
-  "store"`. A mod installed by pasting a repository (as opposed to Sine's
+"store"`. A mod installed by pasting a repository (as opposed to Sine's
   own reviewed marketplace) has `origin` unset, so unless the user has set
   `sine.allow-unsafe-js` to `true` in `about:config`, the script is never
   even attempted - no `include`/`exclude` check, no import, no console
@@ -378,10 +375,10 @@ Zen Browser patches contributed by `Ezo-mas/zen-second-sidebar-fix`.
 
 ### Remote hierarchy
 
-| Remote     | URL                                     | Purpose                         |
-| ---------- | --------------------------------------- | ------------------------------- |
-| `origin`   | `Ezo-mas/zen-second-sidebar-fix`        | Your fork (push target)         |
-| `upstream` | `aminought/firefox-second-sidebar`      | Original source of truth        |
+| Remote     | URL                                | Purpose                  |
+| ---------- | ---------------------------------- | ------------------------ |
+| `origin`   | `Ezo-mas/zen-second-sidebar-fix`   | Your fork (push target)  |
+| `upstream` | `aminought/firefox-second-sidebar` | Original source of truth |
 
 Always sync from `upstream` via the terminal or the **Sync upstream** workflow.
 
