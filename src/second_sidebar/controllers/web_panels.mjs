@@ -298,10 +298,30 @@ export class WebPanelsController {
       "hideToolbar",
       "setHideToolbar",
       {
-        onChanged: (_webPanelController, { hideToolbar }) =>
-          hideToolbar
-            ? SidebarControllers.sidebarController.collapseToolbar()
-            : SidebarControllers.sidebarController.uncollapseToolbar(),
+        onChanged: (webPanelController) => {
+          if (webPanelController.isActive()) {
+            SidebarControllers.sidebarToolbarCollapser.updateVisibility(
+              webPanelController,
+            );
+          }
+        },
+      },
+    );
+    this.#bindSimpleSetting(
+      WebPanelEvents.EDIT_WEB_PANEL_SHOW_TOOLBAR_ON_HOVER,
+      "showToolbarOnHover",
+      "setShowToolbarOnHover",
+      {
+        onChanged: (webPanelController) => {
+          if (
+            webPanelController.isActive() &&
+            webPanelController.getHideToolbar()
+          ) {
+            SidebarControllers.sidebarToolbarCollapser.updateVisibility(
+              webPanelController,
+            );
+          }
+        },
       },
     );
     this.#bindSimpleSetting(
@@ -362,6 +382,9 @@ export class WebPanelsController {
     const keys = Array.isArray(valueKeys) ? valueKeys : [valueKeys];
     listenEvent(event, (e) => {
       const webPanelController = this.get(e.detail.uuid);
+      if (!webPanelController) {
+        return;
+      }
       webPanelController[setterName](...keys.map((key) => e.detail[key]));
       onChanged?.(webPanelController, e.detail);
     });
@@ -630,9 +653,8 @@ export class WebPanelsController {
   loadSettingsAndState(webPanelsSettings, webPanelsState) {
     console.log("Loading web panels...");
 
-    // We need to display web panels window for a while to initialize it and
-    // load startup web panels
-    SidebarElements.sidebarBox.show();
+    // Keep the nested window laid out so its delayed startup can complete.
+    SidebarElements.sidebarBox.setAttribute("sb2-initializing", true);
     SidebarElements.webPanelsBrowser.init();
 
     SidebarElements.webPanelsBrowser.waitInitialization(() => {
@@ -658,8 +680,12 @@ export class WebPanelsController {
         );
         this.add(webPanelController);
       }
-      // Hide web panels window after initialization
-      SidebarElements.sidebarBox.hide();
+      SidebarElements.sidebarBox.hide().removeAttribute("sb2-initializing");
+
+      // Restored widgets can change the launcher width after its initial collapse.
+      if (SidebarElements.sidebarMain.hasAttribute("sb2-collapsed")) {
+        SidebarControllers.sidebarMainController.collapse();
+      }
     });
   }
 
